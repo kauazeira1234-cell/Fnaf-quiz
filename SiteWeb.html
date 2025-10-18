@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz FNAF x Fanta 🍊</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff8c00, #ffa500, #ff7f00);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+
+        body.correct {
+            background: linear-gradient(135deg, #00ff00, #32cd32, #00ff00);
+        }
+
+        body.wrong {
+            background: linear-gradient(135deg, #ff0000, #dc143c, #ff0000);
+        }
+
+        .background-image {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            height: 500px;
+            opacity: 0.55;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #ff8c00;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #ff8c00;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .question {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #fff;
+            border: 3px solid #ff8c00;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .option:hover {
+            background: #ff8c00;
+            color: white;
+            transform: translateX(10px);
+        }
+
+        .option.selected {
+            background: #ff8c00;
+            color: white;
+        }
+
+        .option.correct {
+            background: #00ff00;
+            border-color: #00ff00;
+            color: white;
+        }
+
+        .option.wrong {
+            background: #ff0000;
+            border-color: #ff0000;
+            color: white;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 2em;
+            color: #ff8c00;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 3em;
+            color: #333;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .result-message {
+            font-size: 1.5em;
+            color: #666;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: #ff8c00;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #ff7f00;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .question {
+                font-size: 1.1em;
+            }
+
+            .option {
+                font-size: 1em;
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <img src="https://static.wikia.nocookie.net/triple-a-fazbear/images/5/50/Withered_freddyvr.png" alt="Freddy" class="background-image" onerror="this.style.display='none'">
+    
+    <div class="quiz-container" id="quizContainer">
+        <h1>🍊 Quiz FNAF x Fanta 🍊</h1>
+        <div class="subtitle">Teste seus conhecimentos sobre Five Nights at Freddy's!</div>
+        <div class="question-counter" id="questionCounter"></div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Quem foi o primeiro amigo de William Afton?",
+                options: ["A) Clara", "B) Charlotte", "C) Henry", "D) Michael"],
+                correct: 2
+            },
+            {
+                question: "Qual foi a primeira banda de Animatrônicos?",
+                options: ["A) Freddy, Bonnie, Chica, Foxy", "B) Circus Baby, Ballora, Funtimes", "C) Toy Freddy, Toy Bonnie, Toy Chica", "D) FreddyBear, SpringBonnie"],
+                correct: 3
+            },
+            {
+                question: "Qual a data em que a criança chorona morreu?",
+                options: ["A) 1986", "B) 1983", "C) 1987", "D) 1915"],
+                correct: 1
+            },
+            {
+                question: "Qual foi a primeira vítima de William Afton?",
+                options: ["A) Henry", "B) Gabriel", "C) Charlotte", "D) Michael"],
+                correct: 0
+            },
+            {
+                question: "Quem sofre nos eventos do FNAF 4?",
+                options: ["A) Michael Afton", "B) Criança chorona", "C) Elizabeth Afton", "D) William Afton"],
+                correct: 0
+            },
+            {
+                question: "Quem morreu nas Springlocks do SpringBonnie?",
+                options: ["A) Jeremy", "B) Gabriel", "C) William Afton", "D) Henry Emily"],
+                correct: 2
+            },
+            {
+                question: "O que é remanescente?",
+                options: ["A) Uma luz", "B) A alma das crianças mortas que podem possuir objetos", "C) Uma estrela cadente que vai explodir a cada 9 minutos", "D) Uma magia"],
+                correct: 1
+            },
+            {
+                question: "Por quem Elizabeth Afton morreu?",
+                options: ["A) Funtime Foxy", "B) Funtime Freddy", "C) Ennard", "D) Circus Baby"],
+                correct: 3
+            },
+            {
+                question: "Qual a alma que mais odeia William Afton?",
+                options: ["A) Jeremy", "B) Gabriel", "C) Fritz", "D) Cassidy"],
+                correct: 3
+            },
+            {
+                question: "Por que o Golden Freddy é poderoso?",
+                options: ["A) Tem duas almas", "B) Uma criança mais velha", "C) Porque é otimista", "D) Porque só fica sentado"],
+                correct: 0
+            },
+            {
+                question: "Por quem a criança chorona morreu?",
+                options: ["A) Golden Freddy", "B) FreddyBear", "C) Bonnie", "D) Funtime Foxy"],
+                correct: 1
+            },
+            {
+                question: "Quem era o FreddyBear?",
+                options: ["A) Golden Freddy", "B) Endo", "C) Ballora", "D) Ninguém"],
+                correct: 0
+            },
+            {
+                question: "Michael Afton ficou em estado de decomposição mas ainda vivo. Quem fez isso?",
+                options: ["A) Ennard", "B) Ballora", "C) Bonbon", "D) William Afton"],
+                correct: 0
+            },
+            {
+                question: "Quem teve o plano de acabar com tudo?",
+                options: ["A) Henry", "B) Clara", "C) Michael", "D) Cassidy"],
+                correct: 2
+            },
+            {
+                question: "Como a Susie morreu?",
+                options: ["A) Morreu enquanto gritava", "B) Morreu enquanto mamava", "C) Morreu enquanto limpava unha", "D) Morreu enquanto corria"],
+                correct: 0
+            },
+            {
+                question: "Qual a segunda versão que William Afton surgiu quando morreu na Springlock?",
+                options: ["A) Springafton", "B) Springtrap", "C) Springlock", "D) SpringBonnie2"],
+                correct: 1
+            },
+            {
+                question: "Quem o Monty substituiu no FNAF Security Breach?",
+                options: ["A) Bonnie", "B) Freddy", "C) Chica", "D) Foxy"],
+                correct: 0
+            },
+            {
+                question: "Qual Animatrônico está preso no Lefty?",
+                options: ["A) Monty", "B) Ballora", "C) Puppet", "D) Freddy"],
+                correct: 2
+            },
+            {
+                question: "Qual a música mais famosa sobre Sister Location?",
+                options: ["A) Step on Up", "B) Die in Fire", "C) Struck Inside", "D) Join Us for a Bite"],
+                correct: 3
+            },
+            {
+                question: "Quem criou FNAF?",
+                options: ["A) Steel Wool Studios", "B) Scott Cawthon", "C) Jason Topolski", "D) Clickteam"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const questionCounterEl = document.getElementById('questionCounter');
+        const quizContainer = document.getElementById('quizContainer');
+
+        function loadQuestion() {
+            answered = false;
+            document.body.className = '';
+            
+            const questionEl = document.getElementById('question');
+            const optionsEl = document.getElementById('options');
+            const questionCounterEl = document.getElementById('questionCounter');
+            
+            if (!questionEl || !optionsEl || !questionCounterEl) return;
+            
+            const q = questions[currentQuestion];
+            questionCounterEl.textContent = `Pergunta ${currentQuestion + 1} de ${questions.length}`;
+            questionEl.textContent = q.question;
+            
+            optionsEl.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt;
+                div.onclick = () => selectOption(idx);
+                optionsEl.appendChild(div);
+            });
+        }
+
+        function selectOption(idx) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach(opt => opt.classList.add('disabled'));
+            
+            if (idx === q.correct) {
+                options[idx].classList.add('correct');
+                document.body.classList.add('correct');
+                score++;
+            } else {
+                options[idx].classList.add('wrong');
+                options[q.correct].classList.add('correct');
+                document.body.classList.add('wrong');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        function showResults() {
+            const percentage = (score / questions.length) * 100;
+            let message = '';
+
+            if (percentage === 100) {
+                message = '🏆 NASCEU SABENDO! 🏆';
+            } else if (percentage >= 80) {
+                message = '🤓 VOCÊ É NERD! 🤓';
+            } else if (percentage >= 60) {
+                message = '⭐ FÃ DE FNAF! ⭐';
+            } else if (percentage >= 40) {
+                message = '😊 ESPERTO(A)! 😊';
+            } else {
+                message = '😅 BURRO(A)! 😅';
+            }
+
+            quizContainer.innerHTML = `
+                <div class="result-container">
+                    <div class="result-title">🍊 Resultado Final 🍊</div>
+                    <div class="score">${score}/${questions.length}</div>
+                    <div class="score">${percentage.toFixed(0)}%</div>
+                    <div class="result-message">${message}</div>
+                    <button class="restart-btn" onclick="restartQuiz()">🔄 Jogar Novamente</button>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            document.body.className = '';
+            
+            quizContainer.innerHTML = `
+                <h1>🍊 Quiz FNAF x Fanta 🍊</h1>
+                <div class="subtitle">Teste seus conhecimentos sobre Five Nights at Freddy's!</div>
+                <div class="question-counter" id="questionCounter"></div>
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+            `;
+            
+            setTimeout(() => {
+                loadQuestion();
+            }, 100);
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
